@@ -1,0 +1,22 @@
+[settings]
+experimental = true
+idiomatic_version_file_enable_tools = ["python"]
+
+[env]
+PIP_REQUIRE_VIRTUALENV = "true"
+SOPS_AGE_KEY = "{{ exec(command='secret-tool lookup service sops account age') }}"
+_.file = { path = "~/.config/mise/secrets.yaml", format = "yaml" }
+
+
+[tools]
+age = "latest"
+aws = "latest"
+aws-cdk = "latest"
+databricks-cli = "latest"
+dbt-fusion = "latest"
+miller = "latest"
+"npm:browser-sync" = "latest"
+opentofu = "latest"
+pi = "latest"
+sops = "latest"
+wrangler = "latest"
