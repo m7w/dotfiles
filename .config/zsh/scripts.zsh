@@ -1,7 +1,3 @@
-nnvim() {
-    NVIM_APPNAME="nvim_test" ~/programs/nvim-nightly/bin/nvim
-}
-
 serve() {
     python3 -m http.server 8000
 }
@@ -24,6 +20,11 @@ git_squash_add_all() {
     commit=$(git log --oneline | fzf | awk '{ print $1 }')
     prepared_message=$(git log --format=%s $commit..HEAD)
     git reset --soft $commit && git add -A && git commit -e -m "$prepared_message"
+}
+
+git_checkout() {
+    branch=$(git branch | fzf | awk '{ print $1 }')
+    git checkout $branch
 }
 
 docker_stop() {

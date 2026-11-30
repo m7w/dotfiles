@@ -95,7 +95,13 @@ prompt_git_info() {
 }
 
 prompt_dir_readonly() {
-	[ ! -w . ] && echo "%F{red}🔒%f"
+    if [ ! -w . ]; then
+        if [[ "$TERM" == "linux" ]]; then
+            echo "%F{red}[RO]%f"
+        else
+            echo "🔒%f"
+        fi
+    fi
 }
 
 prompt_purity_precmd() {
@@ -103,6 +109,7 @@ prompt_purity_precmd() {
     print -P ''
 }
 
+# Nerd Fonts enabled
 prompt_purification_setup() {
     # Display git branch
 
@@ -128,4 +135,33 @@ prompt_purification_setup() {
     PROMPT=$'%F{yellow}%n%f@%F{blue}%m%F{cyan}%~ $(prompt_dir_readonly)%F{red}|%B%F{cyan}➤%f%b '
 }
 
-prompt_purification_setup
+# Pure ASCII Fallbacks
+prompt_purification_tty_setup() {
+    autoload -Uz add-zsh-hook
+
+    # Replaced  with a clean "git:" prefix
+    ZSH_THEME_GIT_PROMPT_PREFIX=" %F{red}git:%f·"
+    ZSH_THEME_GIT_PROMPT_DIRTY=""
+    ZSH_THEME_GIT_PROMPT_CLEAN=""
+
+    # Replaced Nerd Font glyphs with standard character tokens
+    ZSH_THEME_GIT_PROMPT_ADDED="%F{green}+%f "
+    ZSH_THEME_GIT_PROMPT_MODIFIED="%F{blue}M%f "     # M for Modified
+    ZSH_THEME_GIT_PROMPT_DELETED="%F{red}D%f "       # D for Deleted
+    ZSH_THEME_GIT_PROMPT_RENAMED="%F{magenta}->%f "  # Standard text arrow
+    ZSH_THEME_GIT_PROMPT_UNMERGED="%F{yellow}U%f "   # U for Unmerged
+    ZSH_THEME_GIT_PROMPT_UNTRACKED="%F{white}*%f "   # Simple asterisk for Untracked
+    ZSH_THEME_GIT_PROMPT_STASHED="%B%F{red}$%f%b "   # $ for Stashed
+    ZSH_THEME_GIT_PROMPT_BEHIND="%B%F{red}<%f%b "    # < for Behind
+    ZSH_THEME_GIT_PROMPT_AHEAD="%B%F{green}>%f%b "   # > for Ahead
+
+    prompt_git_branch
+    RPROMPT='$(prompt_git_info) $(git_prompt_status)'
+    PROMPT=$'%F{yellow}%n%f@%F{blue}%m%F{cyan}%~ $(prompt_dir_readonly)%F{red}|%B%F{cyan}>%f%b '
+}
+
+if [[ "$TERM" == "linux" ]]; then
+    prompt_purification_tty_setup
+else
+    prompt_purification_setup
+fi

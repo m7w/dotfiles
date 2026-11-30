@@ -61,8 +61,8 @@ bindkey -M vicmd -s '^X@so' 'del_with_fzf^M'
 # bindkey -M vicmd '^[[A' history-beginning-search-backward
 # bindkey -M vicmd '^[[B' history-beginning-search-forward
 
-# aliases
-test -s $HOME/.aliases && . $HOME/.aliases || true
+# profile
+test -s $HOME/.profile && . $HOME/.profile || true
 
 SF_AC_ZSH_SETUP_PATH=/home/max/.cache/sf/autocomplete/zsh_setup && test -f $SF_AC_ZSH_SETUP_PATH && source $SF_AC_ZSH_SETUP_PATH
 
@@ -73,6 +73,8 @@ eval "$(~/.local/bin/mise activate zsh)"
 zvm_after_init_commands+=(eval "$(atuin init zsh)")
 
 eval "$(uv generate-shell-completion zsh)"
+
+eval "$(databricks completion zsh)"
 
 . "$HOME/.local/share/../bin/env"
 # zprof
