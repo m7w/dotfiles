@@ -1,8 +1,8 @@
-local build_dir = "build"
+local build_dir = "./build"
 
 local function load_log()
   vim.fn.setloclist(0, {}, "r")
-  vim.cmd("laddfile " .. vim.fn.expand("%:r") .. build_dir .. "/" .. vim.fn.expand("%:r") .. ".log")
+  vim.cmd("laddfile " .. vim.fn.expand("%:h:p") .. "/" .. build_dir .. "/" .. vim.fn.expand("%:t:r") .. ".log")
 end
 
 local function qf_is_open()
@@ -34,13 +34,14 @@ return {
   settings = {
     texlab = {
       build = {
-        auxDirectory = build_dir,
-        logDirectory = build_dir,
         executable = "latexmk",
+        auxDirectory = build_dir,
+        pdfDirectory = build_dir,
+        outDirectory = build_dir,
         args = {
           "-xelatex",
-          "-auxdir=./" .. build_dir,
-          "-outdir=./" .. build_dir,
+          "-auxdir=" .. build_dir,
+          "-outdir=" .. build_dir,
           "-file-line-error",
           "-synctex=1",
           "-interaction=nonstopmode",

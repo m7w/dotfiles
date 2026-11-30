@@ -1,8 +1,11 @@
 return {
   settings = {
     Lua = {
-      diagnostic = {
+      diagnostics = {
         globals = { "vim" },
+        neededFileStatus = {
+          ["codestyle-check"] = "Any",
+        },
       },
       completion = {
         keywordSnippet = "Replace",

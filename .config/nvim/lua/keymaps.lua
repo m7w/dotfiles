@@ -7,6 +7,9 @@ vim.g.maplocalleader = " "
 map("i", "jj", "<Esc>", opts)
 map("n", "<space>", "<Nop>", opts)
 
+map({ "n", "x", "o" }, "s", "<Plug>(leap)")
+map("n", "S", "<Plug>(leap-from-window)")
+
 map("n", "<leader><space>", ":nohlsearch<CR>", opts)
 map("n", "<leader><leader>x", ":source %<CR>", opts)
 map("n", "<leader>x", ":.lua<CR>", opts)

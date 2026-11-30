@@ -1,108 +1,88 @@
 return {
-	"nvim-treesitter/nvim-treesitter",
-	build = ":TSUpdate",
-	event = { "BufReadPost", "BufNewFile" },
-	dependencies = {
-		"nvim-treesitter/nvim-treesitter-textobjects",
-	},
-	opts = {
-		ensure_installed = "all",
-		-- Install languages synchronously (only applied to `ensure_installed`)
-		sync_install = false,
-		highlight = {
-			-- `false` will disable the whole extension
-			enable = true,
-		},
+  {
+    "nvim-treesitter/nvim-treesitter",
+    lazy = false,
+    build = ":TSUpdate",
+    branch = "main",
+    config = function(_, opts)
+      vim.treesitter.language.register("html", "visualforce")
+    end,
+  },
+  {
+    "nvim-treesitter/nvim-treesitter-textobjects",
+    branch = "main",
+    init = function()
+      -- Disable entire built-in ftplugin mappings to avoid conflicts.
+      -- See https://github.com/neovim/neovim/tree/master/runtime/ftplugin for built-in ftplugins.
+      vim.g.no_plugin_maps = true
+    end,
+    config = function()
+      -- selection
+      vim.keymap.set({ "x", "o" }, "am", function()
+        require("nvim-treesitter-textobjects.select").select_textobject("@function.outer", "textobjects")
+      end)
+      vim.keymap.set({ "x", "o" }, "im", function()
+        require("nvim-treesitter-textobjects.select").select_textobject("@function.inner", "textobjects")
+      end)
+      vim.keymap.set({ "x", "o" }, "ac", function()
+        require("nvim-treesitter-textobjects.select").select_textobject("@class.outer", "textobjects")
+      end)
+      vim.keymap.set({ "x", "o" }, "ic", function()
+        require("nvim-treesitter-textobjects.select").select_textobject("@class.inner", "textobjects")
+      end)
 
-		incremental_selection = {
-			enable = true,
-			keymaps = {
-				init_selection = "<c-space>",
-				node_incremental = "<c-space>",
-				node_decremental = "<BS>",
-				scope_incremental = "grc",
-			},
-		},
+      -- swap
+      vim.keymap.set("n", "<leader>cn", function()
+        require("nvim-treesitter-textobjects.swap").swap_next("@parameter.inner")
+      end)
+      vim.keymap.set("n", "<leader>cp", function()
+        require("nvim-treesitter-textobjects.swap").swap_previous("@parameter.outer")
+      end)
 
-		indent = {
-			enable = false, -- when true produced bad results
-			-- disable = { "python", "java", "rust", "lua", "typescript" },
-		},
+      -- move
+      vim.keymap.set({ "n", "x", "o" }, "]m", function()
+        require("nvim-treesitter-textobjects.move").goto_next_start("@function.outer", "textobjects")
+      end)
+      vim.keymap.set({ "n", "x", "o" }, "]c", function()
+        require("nvim-treesitter-textobjects.move").goto_next_start("@class.outer", "textobjects")
+      end)
+      vim.keymap.set({ "n", "x", "o" }, "[m", function()
+        require("nvim-treesitter-textobjects.move").goto_previous_start("@function.outer", "textobjects")
+      end)
+      vim.keymap.set({ "n", "x", "o" }, "[c", function()
+        require("nvim-treesitter-textobjects.move").goto_previous_start("@class.outer", "textobjects")
+      end)
+      vim.keymap.set({ "n", "x", "o" }, "]M", function()
+        require("nvim-treesitter-textobjects.move").goto_next_end("@function.outer", "textobjects")
+      end)
+      vim.keymap.set({ "n", "x", "o" }, "]c", function()
+        require("nvim-treesitter-textobjects.move").goto_next_end("@class.outer", "textobjects")
+      end)
+      vim.keymap.set({ "n", "x", "o" }, "[M", function()
+        require("nvim-treesitter-textobjects.move").goto_previous_end("@function.outer", "textobjects")
+      end)
+      vim.keymap.set({ "n", "x", "o" }, "[C", function()
+        require("nvim-treesitter-textobjects.move").goto_previous_end("@class.outer", "textobjects")
+      end)
+    end,
 
-		-- vim-matchup
-		matchup = {
-			enable = true,
-		},
+    opts = {
+      select = {
+        -- Automatically jump forward to textobj, similar to targets.vim
+        lookahead = true,
 
-		--nvim-ts-autotag
-		autotag = {
-			enable = true,
-		},
+        selection_modes = {
+          ["@parameter.outer"] = "v", -- charwise
+          ["@function.outer"] = "V", -- linewise
+          ["@class.outer"] = "<c-v>", -- blockwise
+        },
 
-		-- nvim-treesitter-textobjects
-		textobjects = {
-			select = {
-				enable = true,
+        include_surrounding_whitespaces = false,
+      },
 
-				-- Automatically jump forward to textobj, similar to targets.vim
-				lookahead = true,
-
-				keymaps = {
-					["af"] = "@function.outer",
-					["if"] = "@function.inner",
-					["ac"] = "@class.outer",
-					["ic"] = { query = "@class.inner", desc = "Select inner part of a class region" },
-				},
-				selection_modes = {
-					["@parameter.outer"] = "v", -- charwise
-					["@function.outer"] = "V", -- linewise
-					["@class.outer"] = "<c-v>", -- blockwise
-				},
-			},
-
-			swap = {
-				enable = true,
-				swap_next = {
-					["<leader>cn"] = "@parameter.inner",
-				},
-				swap_previous = {
-					["<leader>cp"] = "@parameter.inner",
-				},
-			},
-
-			move = {
-				enable = true,
-				set_jumps = true, -- whether to set jumps in the jumplist
-				goto_next_start = {
-					["]f"] = "@function.outer",
-					["]c"] = "@class.outer",
-				},
-				goto_next_end = {
-					["]F"] = "@function.outer",
-					["]C"] = "@class.outer",
-				},
-				goto_previous_start = {
-					["[f"] = "@function.outer",
-					["[c"] = "@class.outer",
-				},
-				goto_previous_end = {
-					["[F"] = "@function.outer",
-					["[C"] = "@class.outer",
-				},
-			},
-
-			-- lsp_interop = {
-			--   enable = true,
-			--   border = "none",
-			--   peek_definition_code = {
-			--     ["<leader>df"] = "@function.outer",
-			--     ["<leader>dF"] = "@class.outer",
-			--   },
-			-- },
-		},
-	},
-	config = function(_, opts)
-		require("nvim-treesitter.configs").setup(opts)
-		vim.treesitter.language.register("html", "visualforce")
-	end,
+      move = {
+        set_jumps = true, -- whether to set jumps in the jumplist
+      },
+    },
+  },
 }

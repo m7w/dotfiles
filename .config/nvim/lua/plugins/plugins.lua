@@ -1,15 +1,5 @@
 return {
   -- { dir = "~/dev/nvim/plugins/pio" },
-  -- {
-  -- 	"supermaven-inc/supermaven-nvim",
-  -- 	opts = {
-  -- 		keymaps = {
-  -- 			accept_suggestion = "<C-[>",
-  -- 			clear_suggestion = "<C-]>",
-  -- 			accept_word = "<C-j>",
-  -- 		},
-  -- 	},
-  -- },
   { dir = "~/dev/nvim/plugins/sf" },
   -- Appearance
   -- Colorschemes
@@ -36,18 +26,7 @@ return {
         styles = {
           loops = { "italic" },
         },
-        integrations = {
-          blink_cmp = true,
-          fidget = true,
-          mason = true,
-          navic = {
-            enabled = true,
-            custom_bg = "NONE",
-          },
-          notify = true,
-          snacks = true,
-          which_key = true,
-        },
+        auto_integrations = true,
       })
       vim.cmd("colorscheme catppuccin")
     end,
@@ -62,6 +41,16 @@ return {
 
   -- UI
   { "nvim-tree/nvim-web-devicons", lazy = true },
+  {
+    "stevearc/oil.nvim",
+    ---@module 'oil'
+    ---@type oil.SetupOpts
+    opts = {},
+    -- Optional dependencies
+    dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if you prefer nvim-web-devicons
+    -- Lazy loading is not recommended because it is very tricky to make it work correctly in all situations.
+    lazy = false,
+  },
   { "SmiteshP/nvim-navic", opts = { highlight = true } },
   {
     "j-hui/fidget.nvim",
@@ -136,40 +125,19 @@ return {
       },
     },
   },
-  {
-    "ggandor/flit.nvim",
-    opts = {
-      labeled_modes = "nv",
-      multiline = false,
-    },
-    dependencies = {
-      {
-        "ggandor/leap.nvim",
-        config = function()
-          require("leap").add_default_mappings(true)
-          vim.keymap.del({ "x", "o" }, "x")
-          vim.keymap.del({ "x", "o" }, "X")
-        end,
-      },
-      "tpope/vim-repeat",
-    },
-  },
+  "https://codeberg.org/andyg/leap.nvim",
+  "tpope/vim-repeat",
   {
     "numToStr/Comment.nvim",
-    config = true,
+    config = function()
+      require("Comment").setup({ sticky = false })
+
+      local ft = require("Comment.ft")
+      ft({ "apex", "apexcode" }, { "//%s", "/*%s*/" })
+    end,
     dependencies = {
       "JoosepAlviste/nvim-ts-context-commentstring",
     },
-  },
-  {
-    "folke/ts-comments.nvim",
-    opts = {
-      lang = {
-        apex = { "// %s", "/* %s */" },
-        apexcode = { "// %s", "/* %s */" },
-      },
-    },
-    event = "VeryLazy",
   },
   {
     "kylechui/nvim-surround",
@@ -194,18 +162,17 @@ return {
   -- LSP
   {
     "neovim/nvim-lspconfig",
-    --   config = function()
-    --     require("config.lsp").setup()
-    --   end,
+    dependencies = { "saghen/blink.cmp" },
+    config = function()
+      require("lsp")
+    end,
   },
   {
-    "williamboman/mason.nvim",
-    -- version = "^1.0.0",
+    "mason-org/mason.nvim",
     config = true,
   },
   {
-    "williamboman/mason-lspconfig.nvim",
-    -- version = "^1.0.0",
+    "mason-org/mason-lspconfig.nvim",
     config = true,
   },
   "mfussenegger/nvim-jdtls",
@@ -306,11 +273,12 @@ return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
-    ft = { "markdown" },
+    ft = { "markdown", "quarto" },
     ---@module 'render-markdown'
     ---@type render.md.UserConfig
     opts = {
       only_render_image_at_cursor = true,
+      completions = { lsp = { enabled = true } },
     },
   },
   {
@@ -318,6 +286,20 @@ return {
     opts = {
       keymap = true,
       cmp = true,
+    },
+  },
+  {
+    "hedyhli/markdown-toc.nvim",
+    cmd = { "Mtoc" },
+    opts = {
+      toc_list = {
+        post_processor = function(lines)
+          table.insert(lines, 1, "## Table Of Contents")
+          table.insert(lines, 2, "")
+          return lines
+        end,
+        padding_lines = 0,
+      },
     },
   },
   -- { "OXY2DEV/markview.nvim", lazy = false },

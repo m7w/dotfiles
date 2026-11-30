@@ -75,11 +75,8 @@ function M.setup()
       },
     },
   }
-  capabilities = vim.tbl_deep_extend(
-    "force",
-    vim.lsp.protocol.make_client_capabilities(),
-    require("lsp-file-operations").default_capabilities()
-  )
+
+  capabilities = require("blink.cmp").get_lsp_capabilities(vim.lsp.protocol.make_client_capabilities())
 
   local workspace_folder = vim.fn.expand("$MASON/jdtls/workspace/") .. vim.fn.fnamemodify(root_dir, ":p:h:t")
 

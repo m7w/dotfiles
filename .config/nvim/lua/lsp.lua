@@ -27,12 +27,22 @@ function M.set_lsp_keymaps(_, bufnr)
   map("n", "<leader>wr", "<cmd>lua vim.lsp.buf.remove_workspace_folder()<CR>", opts)
   map("n", "<leader>wl", "<cmd>lua print(vim.inspect(vim.lsp.buf.list_workspace_folders()))<CR>", opts)
   map("n", "<leader>rn", "<cmd>lua require('live-rename').rename({insert=true})<CR>", opts)
-  map("n", "[d", "<cmd>lua vim.diagnostic.goto_prev()<CR>", opts)
-  map("n", "]d", "<cmd>lua vim.diagnostic.goto_next()<CR>", opts)
-  map("n", "[e", "<cmd>lua vim.diagnostic.goto_prev({ severity = vim.diagnostic.severity.ERROR })<CR>", opts)
-  map("n", "]e", "<cmd>lua vim.diagnostic.goto_next({ severity = vim.diagnostic.severity.ERROR })<CR>", opts)
+  map("n", "[d", "<cmd>lua vim.diagnostic.jump({count=1, float=true})<CR>", opts)
+  map("n", "]d", "<cmd>lua vim.diagnostic.jump({count=1, float=true})<CR>", opts)
+  map(
+    "n",
+    "[e",
+    "<cmd>lua vim.diagnostic.jump({count=1, float=true, severity=vim.diagnostic.severity.ERROR })<CR>",
+    opts
+  )
+  map(
+    "n",
+    "]e",
+    "<cmd>lua vim.diagnostic.jump({count=1, float=true, severity=vim.diagnostic.severity.ERROR })<CR>",
+    opts
+  )
   map("n", "<leader>q", "<cmd>lua vim.diagnostic.setloclist()<CR>", opts)
-  map("n", "<leader>cf", "<cmd>lua vim.lsp.buf.format({ async = true })<CR>", opts)
+  map("n", "<leader>cf", "<cmd>lua vim.lsp.buf.format({ async=true })<CR>", opts)
   map("n", "<leader>ca", "<cmd>lua vim.lsp.buf.code_action()<CR>", opts)
   map("n", "<leader>cl", "<cmd>LspInfo<CR>", opts)
   map("n", "<leader>ts", "<cmd>lua require('symbol-usage').toggle()<CR>", opts)
@@ -51,9 +61,17 @@ vim.api.nvim_create_autocmd("LspAttach", {
       require("nvim-navic").attach(client, bufnr)
     end
 
+    if client.name == "dbt" then
+      client.server_capabilities.completionProvider = {
+        triggerCharacters = { "'" },
+        resolveProvider = false,
+      }
+    end
+
     vim.diagnostic.config({
       update_in_insert = false,
       severity_sort = true,
+      virtual_text = true,
       float = {
         focusable = false,
         style = "minimal",
@@ -77,6 +95,20 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 vim.lsp.enable("eslint")
+
+vim.lsp.enable("jdtls", false)
+vim.lsp.enable("ty", true)
+vim.lsp.enable("basedpyright", false)
+
+vim.lsp.config("dbt", {
+  cmd = {
+    "dbt-language-server",
+    -- '--fusion "dbtf"',
+  },
+  filetypes = { "sql", "yaml" },
+  root_markers = { "dbt_project.yml" },
+})
+vim.lsp.enable("dbt")
 
 vim.lsp.config("*", {
   capabilities = require("blink.cmp").get_lsp_capabilities(vim.lsp.protocol.make_client_capabilities()),

@@ -1,4 +1,5 @@
 return {
+  "ray-x/cmp-sql",
   {
     "saghen/blink.compat",
     version = "*",
@@ -20,7 +21,7 @@ return {
         end,
         dependencies = { "rafamadriz/friendly-snippets" },
       },
-      "amarakon/nvim-cmp-lua-latex-symbols",
+      "erooke/blink-cmp-latex",
     },
 
     -- use a release tag to download pre-built binaries
@@ -66,18 +67,37 @@ return {
         },
       },
 
+      snippets = { preset = "luasnip" },
       sources = {
-        default = { "lsp", "path", "snippets", "buffer", "latex_symbols" },
+        default = { "lsp", "path", "snippets", "buffer", "latex" },
 
-        per_filetype = { sql = { "dadbod" } },
+        per_filetype = {
+          sql = { "dadbod", "snippets", "sql", "buffer" },
+          codecompanion = { "codecompanion" },
+        },
         providers = {
           dadbod = { module = "vim_dadbod_completion.blink" },
-          latex_symbols = {
-            name = "lua-latex-symbols",
+
+          sql = {
+            name = "sql",
             module = "blink.compat.source",
-            score_offset = -3,
+            score_offset = 30,
+          },
+
+          latex = {
+            name = "Latex",
+            module = "blink-cmp-latex",
             opts = {
-              cache = true,
+              insert_command = function(ctx)
+                local ft = vim.api.nvim_get_option_value("filetype", {
+                  scope = "local",
+                  buf = ctx.bufnr,
+                })
+                if ft == "tex" then
+                  return true
+                end
+                return false
+              end,
             },
           },
         },
