@@ -47,15 +47,15 @@ function saveHistory(data: HistoryData): void {
 }
 
 export default function englishExtension(pi: ExtensionAPI) {
-  // 1. Slash command /english triggers the skill directly in chat
-  pi.registerCommand("english", {
+  // 1. Slash command /english-gaps triggers the skill directly in chat
+  pi.registerCommand("english-gaps", {
     description: "Start the 3-phase Advanced English Lexical Approach exercise",
     handler: async (args, ctx) => {
       const topicHint = args?.trim()
         ? ` Topic preference: ${args.trim()}.`
         : "";
       pi.sendUserMessage(
-        `Run the english skill now and start Phase 1 with a completely fresh, non-repeated B2-C1 paragraph.${topicHint}`,
+        `Run the english-gaps skill now and start Phase 1 with a completely fresh, non-repeated B2-C1 paragraph.${topicHint}`,
       );
     },
   });
