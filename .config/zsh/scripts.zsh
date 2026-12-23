@@ -38,13 +38,22 @@ docker_delete_dangling() {
 }
 
 refresh_completions() {
-    curl -sSL https://raw.githubusercontent.com/zsh-users/zsh-completions/master/src/_golang >$HOME/.local/share/zsh/completions/_golang
-    curl -sSL https://raw.githubusercontent.com/zsh-users/zsh-completions/master/src/_mvn >$HOME/.local/share/zsh/completions/_mvn
-    curl -sSL https://raw.githubusercontent.com/gradle/gradle-completion/master/_gradle >$HOME/.local/share/zsh/completions/_gradle
-    curl -sSL https://raw.githubusercontent.com/jupyter/jupyter_core/main/examples/completions-zsh >$HOME/.local/share/zsh/completions/_jupyter
+    local comp_dir="$HOME/.local/share/zsh/completions"
+    mkdir -p "$comp_dir"
+  
+    echo "Generating local CLI..."
+    command -v wrangler &> /dev/null && wrangler complete zsh > "$comp_dir/_wrangler" && echo "✓ _wrangler"
+    command -v mise &> /dev/null && mise completion zsh > "$comp_dir/_mise" && echo "✓ _mise"
+    command -v kind &> /dev/null && kind completion zsh > "$comp_dir/_kind" && echo "✓ _kind"
+    command -v kubectl &> /dev/null && kubectl completion zsh > "$comp_dir/_kubectl" && echo "✓ _kubectl"
+    command -v helm &> /dev/null && helm completion zsh > "$comp_dir/_helm" && echo "✓ _helm"
+    
+    echo "Downloading scripts from GitHub..."
+    curl -fsSL https://raw.githubusercontent.com/zsh-users/zsh-completions/master/src/_golang >$HOME/.local/share/zsh/completions/_golang
+    curl -fsSL https://raw.githubusercontent.com/zsh-users/zsh-completions/master/src/_mvn >$HOME/.local/share/zsh/completions/_mvn
+    curl -fsSL https://raw.githubusercontent.com/gradle/gradle-completion/master/_gradle >$HOME/.local/share/zsh/completions/_gradle
+    curl -fsSL https://raw.githubusercontent.com/jupyter/jupyter_core/main/examples/completions-zsh >$HOME/.local/share/zsh/completions/_jupyter
 
-    kind completion zsh > $HOME/.local/share/zsh/completions/_kind
-    minikube completion zsh > $HOME/.local/share/zsh/completions/_minikube
-    helm completion zsh > $HOME/.local/share/zsh/completions/_helm 
-    kubectl completion zsh > $HOME/.local/share/zsh/completions/_kubectl
+    rm -f "${ZDOTDIR:-$HOME}"/.zcompdump*
+    echo "Done! Run 'exec zsh' to reload."
 }

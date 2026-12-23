@@ -14,7 +14,7 @@ autoload -Uz compinit && compinit
 _comp_options+=(globdots)
 
 autoload bashcompinit && bashcompinit
-complete -C '/usr/local/bin/aws_completer' aws
+complete -C 'aws_completer' aws
 
 # Options
 setopt AUTO_LIST
