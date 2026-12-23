@@ -26,6 +26,23 @@ return {
       "nvim-treesitter/nvim-treesitter",
     },
     opts = {
+      display = {
+        chat = {
+          window = {
+            buflisted = true, -- List the chat buffer in the buffer list
+            layout = "float", -- Can be "float", "vertical", "horizontal", "tab" or "buffer"
+            width = 0.9,
+            height = 0.9,
+            border = "single",
+            relative = "editor",
+            opts = {
+              breakindent = true,
+              linebreak = true,
+              wrap = true,
+            },
+          },
+        },
+      },
       skills = {
         dirs = {
           "~/.pi/agent/skills/",
@@ -37,15 +54,15 @@ return {
           filesystem = {
             cmd = { "npx", "-y", "@modelcontextprotocol/server-filesystem", vim.fn.getcwd() },
           },
-          git = {
-            cmd = { "uvx", "mcp-server-git", "--repository", vim.fn.getcwd() },
-          },
-          github = {
-            cmd = { "npx", "-y", "@modelcontextprotocol/server-github" },
-            env = {
-              GITHUB_PERSONAL_ACCESS_TOKEN = vim.env.GITHUB_PERSONAL_ACCESS_TOKEN,
-            },
-          },
+          -- git = {
+          --   cmd = { "uvx", "mcp-server-git", "--repository", vim.fn.getcwd() },
+          -- },
+          -- github = {
+          --   cmd = { "npx", "-y", "@modelcontextprotocol/server-github" },
+          --   env = {
+          --     GITHUB_PERSONAL_ACCESS_TOKEN = vim.env.GITHUB_PERSONAL_ACCESS_TOKEN,
+          --   },
+          -- },
           tavily = {
             cmd = {
               "npx",
@@ -61,7 +78,7 @@ return {
               "mcp-remote",
               "https://dbc-a02cab6b-25f9.cloud.databricks.com/api/2.0/mcp/sql",
               "--header",
-              "authorization: bearer " .. vim.env.DATABRICKS_PERSONAL_ACCESS_TOKEN,
+              "Authorization: Bearer " .. vim.env.DATABRICKS_PERSONAL_ACCESS_TOKEN,
             },
           },
           postgres = {
@@ -94,6 +111,48 @@ return {
       },
       adapters = {
         http = {
+          ["anthropic-proxy"] = function()
+            return require("codecompanion.adapters").extend("anthropic", {
+              url = vim.env.ANTHROPIC_PROXY_URL .. "/v1/messages",
+              schema = {
+                model = {
+                  default = "claude-sonnet-5",
+                  choices = function()
+                    local curl = require("codecompanion.utils.curl")
+                    local url = vim.env.ANTHROPIC_PROXY_URL .. "/v1/models"
+                    local response = curl.get_sync({
+                      url = url,
+                      headers = {
+                        ["Authorization"] = "Bearer " .. vim.env.ANTHROPIC_API_KEY,
+                      },
+                    })
+                    if response == nil then
+                      return {}
+                    end
+                    local decode_ok, json = pcall(vim.json.decode, response.body, { luanil = { object = true } })
+                    if not decode_ok or type(json) ~= "table" or not json.data then
+                      vim.notify(
+                        "Error parsing the anthropic-proxy response from " .. url .. "\nError: " .. response.body,
+                        vim.log.levels.ERROR
+                      )
+                      return {}
+                    end
+
+                    local models = {}
+                    local transform = require("codecompanion.adapters.utils.models.transform").from_anthropic
+                    for _, model in ipairs(json.data) do
+                      local id, choice = transform(model)
+                      if id then
+                        models[id] = choice
+                      end
+                    end
+
+                    return models
+                  end,
+                },
+              },
+            })
+          end,
           extend = {
             gemini = {
               env = {

@@ -29,11 +29,24 @@ return {
           json = { "jq" },
           -- yaml = { "yq" },
           terraform = { "tofu_fmt" },
+          sql = function(bufnr)
+            if vim.fs.root(bufnr, "dbt_project.yml") then
+              return { "dbt_fmt" }
+            end
+            return { "sqruff" }
+          end,
         },
         formatters = {
           google_java_format = {
             command = "google-java-format",
             args = { "--aosp", "-" },
+          },
+          dbt_fmt = {
+            command = "dbt",
+            args = { "fmt", "$RELATIVE_FILEPATH" },
+            cwd = require("conform.util").root_file({ "dbt_project.yml" }),
+            stdin = false,
+            tmpfile_format = "conform_$RANDOM_$FILENAME",
           },
         },
         format_on_save = function(bufnr)

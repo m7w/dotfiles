@@ -2,8 +2,9 @@ if vim.g.vscode then
   require("vscode")
 else
   require("settings")
-  require("keymaps")
+  vim.g.mapleader = " "
+  vim.g.maplocalleader = " "
   require("config.lazy")
-  require("config.salesforce")
+  require("keymaps")
   require("autocommands")
 end

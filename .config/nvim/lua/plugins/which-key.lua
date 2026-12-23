@@ -2,7 +2,6 @@ return {
 
   "folke/which-key.nvim",
   enabled = true,
-  dependencies = { "Wansmer/langmapper.nvim" },
   config = function()
     -- vim.o.timeout = true
     -- vim.o.timeoutlen = 300

@@ -27,12 +27,12 @@ function M.set_lsp_keymaps(_, bufnr)
   map("n", "<leader>wr", "<cmd>lua vim.lsp.buf.remove_workspace_folder()<CR>", opts)
   map("n", "<leader>wl", "<cmd>lua print(vim.inspect(vim.lsp.buf.list_workspace_folders()))<CR>", opts)
   map("n", "<leader>rn", "<cmd>lua require('live-rename').rename({insert=true})<CR>", opts)
-  map("n", "[d", "<cmd>lua vim.diagnostic.jump({count=1, float=true})<CR>", opts)
+  map("n", "[d", "<cmd>lua vim.diagnostic.jump({count=-1, float=true})<CR>", opts)
   map("n", "]d", "<cmd>lua vim.diagnostic.jump({count=1, float=true})<CR>", opts)
   map(
     "n",
     "[e",
-    "<cmd>lua vim.diagnostic.jump({count=1, float=true, severity=vim.diagnostic.severity.ERROR })<CR>",
+    "<cmd>lua vim.diagnostic.jump({count=-1, float=true, severity=vim.diagnostic.severity.ERROR })<CR>",
     opts
   )
   map(
@@ -42,9 +42,8 @@ function M.set_lsp_keymaps(_, bufnr)
     opts
   )
   map("n", "<leader>q", "<cmd>lua vim.diagnostic.setloclist()<CR>", opts)
-  map("n", "<leader>cf", "<cmd>lua vim.lsp.buf.format({ async=true })<CR>", opts)
   map("n", "<leader>ca", "<cmd>lua vim.lsp.buf.code_action()<CR>", opts)
-  map("n", "<leader>cl", "<cmd>LspInfo<CR>", opts)
+  map("n", "<leader>cl", "<cmd>checkhealth vim.lsp<CR>", opts)
   map("n", "<leader>ts", "<cmd>lua require('symbol-usage').toggle()<CR>", opts)
 end
 
@@ -94,21 +93,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
-vim.lsp.enable("eslint")
-
-vim.lsp.enable("jdtls", false)
-vim.lsp.enable("ty", true)
+vim.lsp.enable("apex_ls")
 vim.lsp.enable("basedpyright", false)
-
-vim.lsp.config("dbt", {
-  cmd = {
-    "dbt-language-server",
-    -- '--fusion "dbtf"',
-  },
-  filetypes = { "sql", "yaml" },
-  root_markers = { "dbt_project.yml" },
-})
 vim.lsp.enable("dbt")
+vim.lsp.enable("eslint")
+vim.lsp.enable("rumdl")
+vim.lsp.enable("ty", true)
 
 vim.lsp.config("*", {
   capabilities = require("blink.cmp").get_lsp_capabilities(vim.lsp.protocol.make_client_capabilities()),

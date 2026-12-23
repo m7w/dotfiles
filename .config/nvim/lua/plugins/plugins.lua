@@ -92,12 +92,6 @@ return {
     config = true,
   },
   {
-    "rcarriga/nvim-notify",
-    config = function()
-      vim.notify = require("notify")
-    end,
-  },
-  {
     "lewis6991/gitsigns.nvim",
     opts = {
       -- show_deleted = true,

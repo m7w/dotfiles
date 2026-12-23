@@ -1,28 +1,27 @@
+local o = vim.o
 local opt = vim.opt
 local api = vim.api
 
--- vim.env.XDG_RUNTIME_DIR = vim.fn.expand("~/.cache/nvim/")
+o.clipboard = "unnamedplus"
+o.undofile = true
+o.history = 100
+o.termguicolors = true
+o.cursorline = true
+o.mouse = "nivh"
+o.number = true
+o.relativenumber = true
 
-opt.clipboard = "unnamedplus"
-opt.undofile = true
-opt.history = 100
-opt.termguicolors = true
-opt.cursorline = true
-opt.mouse = "nivh"
-opt.number = true
-opt.relativenumber = true
-
-opt.updatetime = 750
+o.updatetime = 750
 
 opt.wildignore:append({ "*.o", "*.pyc", "*.pyo", "*.class" })
 opt.wildignore:append({ "*.swp", "*.swo" })
 opt.wildignore:append({ "*/bin/*", "*/build/*", "*/target/*" })
 
-opt.splitright = true
-opt.colorcolumn = "100"
-opt.textwidth = 100
-opt.showbreak = "↳"
-opt.list = true
+o.splitright = true
+o.colorcolumn = "100"
+o.textwidth = 100
+o.showbreak = "↳"
+o.list = true
 opt.listchars = {
   tab = "⟫ ",
   trail = "▫",
@@ -35,15 +34,15 @@ opt.fillchars = {
   foldsep = " ",
 }
 
-opt.keymap = "russian-jcukenwin"
-opt.iminsert = 0
+o.keymap = "russian-jcukenwin"
+o.iminsert = 0
 
-opt.smoothscroll = true
+o.smoothscroll = true
 
-opt.shiftwidth = 4
-opt.softtabstop = 4
-opt.tabstop = 4
-opt.expandtab = true
+o.shiftwidth = 4
+o.softtabstop = 4
+o.tabstop = 4
+o.expandtab = true
 
 vim.wo[0][0].foldcolumn = "auto"
 vim.wo[0][0].foldminlines = 2
@@ -52,7 +51,6 @@ vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.wo[0][0].foldenable = false
 vim.wo[0][0].foldtext = ""
 
--- Salesforce filetypes
 vim.filetype.add({
   extension = {
     page = "visualforce",
